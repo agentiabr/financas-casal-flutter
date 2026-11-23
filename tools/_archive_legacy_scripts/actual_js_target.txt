@@ -1,0 +1,187 @@
+    // 4. Módulo Garantias de Produtos (modalProductWarranties)
+    const STARTER_WARRANTIES = [
+      {
+        id: 'war_exemplo_1',
+        product: 'Smart TV 55" 4K (Exemplo)',
+        store: 'Magazine Exemplo',
+        purchaseDate: '2026-04-15',
+        value: 2690.00,
+        nf: 'NF-001294',
+        origin: 'Fabricante + Loja',
+        baseMonths: 12,
+        hasExtended: true,
+        extendedMonths: 12,
+        notes: 'Garantia de fábrica (12m) + Garantia Estendida (12m)'
+      }
+    ];
+
+    window.getProductWarranties = function() {
+      const key = typeof getUserScopedStorageKey === 'function' ? getUserScopedStorageKey('ctrlpig_product_warranties_v1') : 'ctrlpig_product_warranties_v1';
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(STARTER_WARRANTIES));
+    };
+
+    window.saveProductWarranties = function(list) {
+      const key = typeof getUserScopedStorageKey === 'function' ? getUserScopedStorageKey('ctrlpig_product_warranties_v1') : 'ctrlpig_product_warranties_v1';
+      localStorage.setItem(key, JSON.stringify(list));
+      window.renderProductWarrantiesList();
+    };
+
+    window.openProductWarrantiesModal = function() {
+      const m = document.getElementById('modalProductWarranties');
+      if (m) {
+        if (m.parentElement !== document.body) document.body.appendChild(m);
+        m.classList.remove('hidden');
+        m.style.display = 'flex';
+        const dtInput = document.getElementById('inputWarrantyDate');
+        if (dtInput && !dtInput.value) dtInput.value = new Date().toISOString().split('T')[0];
+        window.renderProductWarrantiesList();
+        if (window.lucide) lucide.createIcons();
+      }
+    };
+
+    window.closeProductWarrantiesModal = function() {
+      const m = document.getElementById('modalProductWarranties');
+      if (m) {
+        m.classList.add('hidden');
+        m.style.display = 'none';
+      }
+    };
+
+    window.toggleAddWarrantyForm = function(forceShow) {
+      const box = document.getElementById('boxAddWarrantyForm');
+      if (!box) return;
+      const show = typeof forceShow === 'boolean' ? forceShow : box.classList.contains('hidden');
+      box.classList.toggle('hidden', !show);
+      if (show) {
+        const dtInput = document.getElementById('inputWarrantyDate');
+        if (dtInput && !dtInput.value) dtInput.value = new Date().toISOString().split('T')[0];
+      }
+    };
+
+    window.handleSaveProductWarranty = function(e) {
+      if (e) e.preventDefault();
+      const id = document.getElementById('inputWarrantyId')?.value || ('war_' + Date.now());
+      const product = (document.getElementById('inputWarrantyProduct')?.value || '').trim();
+      const store = (document.getElementById('inputWarrantyStore')?.value || '').trim();
+      const purchaseDate = document.getElementById('inputWarrantyDate')?.value || new Date().toISOString().split('T')[0];
+      const value = parseFloat(document.getElementById('inputWarrantyValue')?.value) || 0;
+      const nf = (document.getElementById('inputWarrantyNf')?.value || '').trim();
+      const origin = document.getElementById('inputWarrantyOrigin')?.value || 'Fabricante';
+      const baseMonths = parseInt(document.getElementById('inputWarrantyBaseMonths')?.value, 10) || 12;
+      const hasExtended = document.getElementById('inputWarrantyHasExtended')?.value === 'sim';
+      const extendedMonths = hasExtended ? (parseInt(document.getElementById('inputWarrantyExtendedMonths')?.value, 10) || 12) : 0;
+      const notes = (document.getElementById('inputWarrantyNotes')?.value || '').trim();
+
+      if (!product) return;
+      const list = window.getProductWarranties().filter(w => w.id !== id);
+      list.unshift({ id, product, store, purchaseDate, value, nf, origin, baseMonths, hasExtended, extendedMonths, notes });
+      window.saveProductWarranties(list);
+      document.getElementById('inputWarrantyId').value = '';
+      document.getElementById('inputWarrantyProduct').value = '';
+      document.getElementById('inputWarrantyStore').value = '';
+      document.getElementById('inputWarrantyValue').value = '';
+      document.getElementById('inputWarrantyNf').value = '';
+      document.getElementById('inputWarrantyNotes').value = '';
+      window.toggleAddWarrantyForm(false);
+      if (typeof showToastUndo === 'function') showToastUndo(`🛡️ Garantia de "${product}" salva com sucesso!`, false);
+    };
+
+    window.deleteProductWarranty = function(id) {
+      const list = window.getProductWarranties().filter(w => w.id !== id);
+      window.saveProductWarranties(list);
+      if (typeof showToastUndo === 'function') showToastUndo('Garantia removida.', false);
+    };
+
+    window.renderProductWarrantiesList = function() {
+      const container = document.getElementById('productWarrantiesListContainer');
+      if (!container) return;
+      const list = window.getProductWarranties();
+      const now = new Date();
+
+      let activeCount = 0;
+      let expiringCount = 0;
+      let extendedCount = 0;
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-3xl p-6 text-center text-slate-500 border border-slate-200">Nenhum produto cadastrado. Toque em <b>"+ Produto"</b> no topo para controlar suas garantias!</div>`;
+      } else {
+        container.innerHTML = list.map(w => {
+          const totalMonths = (parseInt(w.baseMonths, 10) || 12) + (w.hasExtended ? (parseInt(w.extendedMonths, 10) || 0) : 0);
+          if (w.hasExtended) extendedCount++;
+
+          const start = new Date((w.purchaseDate || '2026-01-01') + 'T12:00:00');
+          const end = new Date(start);
+          end.setMonth(end.getMonth() + totalMonths);
+
+          const totalDays = Math.max(1, Math.round((end - start) / (1000 * 60 * 60 * 24)));
+          const daysLeft = Math.ceil((end - now) / (1000 * 60 * 60 * 24));
+          const pctRemaining = Math.max(0, Math.min(100, Math.round((daysLeft / totalDays) * 100)));
+
+          let statusBadge = '';
+          let barColor = 'bg-emerald-500';
+          if (daysLeft < 0) {
+            statusBadge = `<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 font-black text-[10px]">Vencida há ${Math.abs(daysLeft)}d</span>`;
+            barColor = 'bg-slate-400';
+          } else if (daysLeft <= 30) {
+            activeCount++;
+            expiringCount++;
+            statusBadge = `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-black text-[10px] animate-pulse">⚠️ Vence em ${daysLeft} dias</span>`;
+            barColor = 'bg-amber-500';
+          } else {
+            activeCount++;
+            const monthsLeft = Math.floor(daysLeft / 30);
+            const remDays = daysLeft % 30;
+            const timeLabel = monthsLeft > 0 ? `${monthsLeft}m e ${remDays}d restantes` : `${daysLeft} dias restantes`;
+            statusBadge = `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-black text-[10px]">✓ ${timeLabel}</span>`;
+          }
+
+          const endStr = `${String(end.getDate()).padStart(2, '0')}/${String(end.getMonth() + 1).padStart(2, '0')}/${end.getFullYear()}`;
+          const startStr = window.formatDateBR ? window.formatDateBR(w.purchaseDate) : w.purchaseDate;
+
+          return `
+            <div class="bg-white rounded-3xl p-4 border border-slate-200/80 shadow-xs space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap mb-1">
+                    <span class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-extrabold text-[10px]">🛡️ ${escapeHtml(w.origin || 'Fabricante')}</span>
+                    ${w.hasExtended ? `<span class="px-2 py-0.5 rounded-lg bg-purple-100 text-purple-800 border border-purple-200 font-extrabold text-[10px]">✨ Estendida (+${w.extendedMonths}m)</span>` : `<span class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-600 font-semibold text-[10px]">Sem Garantia Estendida</span>`}
+                    ${statusBadge}
+                  </div>
+                  <h4 class="font-black text-sm text-slate-900">${escapeHtml(w.product)}</h4>
+                  <p class="text-[11px] text-slate-500">🏬 Loja: <strong>${escapeHtml(w.store || 'Não informada')}</strong> ${w.nf ? `• 🧾 ${escapeHtml(w.nf)}` : ''} ${w.value ? `• 💰 ${formatBRL(w.value)}` : ''}</p>
+                </div>
+                <button type="button" onclick="deleteProductWarranty('${w.id}')" class="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer" title="Excluir garantia">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+                  <span>📅 Compra: ${startStr}</span>
+                  <span>⏳ Válida até: <strong class="text-slate-900">${endStr}</strong> (${totalMonths} meses)</span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full ${barColor} rounded-full transition-all" style="width: ${pctRemaining}%"></div>
+                </div>
+              </div>
+              ${w.notes ? `<p class="text-[11px] text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-100">📝 ${escapeHtml(w.notes)}</p>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      const elAct = document.getElementById('warrantyStatActive');
+      const elExp = document.getElementById('warrantyStatExpiring');
+      const elExt = document.getElementById('warrantyStatExtended');
+      if (elAct) elAct.textContent = String(activeCount);
+      if (elExp) elExp.textContent = String(expiringCount);
+      if (elExt) elExt.textContent = String(extendedCount);
+      if (window.lucide) lucide.createIcons();
+    };

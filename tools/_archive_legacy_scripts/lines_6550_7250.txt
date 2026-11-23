@@ -1,0 +1,700 @@
+6551:           <div>
+6552:             <label class="block font-bold text-slate-700 mb-1">Data da Compra</label>
+6553:             <input type="date" id="editPriceData" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-none focus:outline-none focus:ring-1 focus:ring-blue-500 text-xs">
+6554:           </div>
+6555:           <div>
+6556:             <label class="block font-bold text-slate-700 mb-1">Preço Atual Pago (R$)</label>
+6557:             <input type="number" step="0.01" id="editPriceValor" oninput="updateEditModalPreview()" required class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-none font-bold text-slate-800 text-xs">
+6558:           </div>
+6559:         </div>
+6560: 
+6561:         <div>
+6562:           <label class="block font-bold text-slate-700 mb-1">Preço Anterior de Referência (R$, opcional)</label>
+6563:           <input type="number" step="0.01" id="editPriceAnterior" oninput="updateEditModalPreview()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-none text-slate-600 text-xs">
+6564:         </div>
+6565: 
+6566:         <!-- Preview da Variação Calculada em Tempo Real -->
+6567:         <div class="p-2.5 bg-slate-50 border border-slate-200 flex items-center justify-between">
+6568:           <span class="text-[11px] text-slate-500">Variação calculada:</span>
+6569:           <span id="editPriceDeltaPreview" class="text-[11px] font-bold">🏷️ Estável</span>
+6570:         </div>
+6571: 
+6572:         <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-200">
+6573:           <button type="button" onclick="closeEditPriceModal()" class="px-3 py-1.5 bg-slate-100 text-slate-600 font-semibold rounded-none border border-slate-300">Cancelar</button>
+6574:           <button type="submit" class="px-4 py-1.5 bg-blue-600 text-white font-bold rounded-none shadow-sm hover:bg-blue-700">Salvar Alterações</button>
+6575:         </div>
+6576:       </form>
+6577:     </div>
+6578:   </div>
+6579: 
+6580:     <!-- ============================================================== -->
+6581:   <!-- MODAL: HUB DE LANÇAMENTO (DESIGN EXPANDIDO ESTILO TELA INICIAL)   -->
+6582:   <!-- 1º Digitar Despesa | 2º Escanear Nota Fiscal (QR Code) -->
+6583:   <!-- ============================================================== -->
+6584:   <div id="modalActionHub" class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4 sm:p-6" onclick="if(event.target===this) closeActionHubModal()">
+6585:     <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md sm:max-w-xl w-full p-6 sm:p-8 shadow-2xl relative border border-slate-200 dark:border-slate-800 text-xs">
+6586:       
+6587:       <div class="flex items-center justify-between pb-4 border-b border-slate-200 dark:border-slate-800">
+6588:         <div class="flex items-center gap-3">
+6589:           <div class="w-11 h-11 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-md flex-shrink-0">
+6590:             <i data-lucide="plus-circle" class="w-6 h-6"></i>
+6591:           </div>
+6592:           <div>
+6593:             <h3 class="font-black text-base sm:text-lg text-slate-900 dark:text-white">Lançar Despesa ou Valor</h3>
+6594:             <p class="text-xs text-slate-500 dark:text-slate-400">Escolha a forma mais rápida de registrar seu gasto:</p>
+6595:           </div>
+6596:         </div>
+6597:         <button type="button" onclick="closeActionHubModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-900 dark:hover:text-white flex items-center justify-center transition-all cursor-pointer">
+6598:           <i data-lucide="x" class="w-4 h-4"></i>
+6599:         </button>
+6600:       </div>
+6601: 
+6602:       <!-- OS 3 BOTÕES VERTICAIS GRANDES COM TEXTOS CENTRALIZADOS ABAIXO DO BOTÃO -->
+6603:       <div class="mt-6 space-y-4">
+6604:         
+6605:         <!-- 1ª OPÇÃO: DIGITAR DESPESA -->
+6606:         <button type="button" onclick="closeActionHubModal(); openNewTxModal();" class="w-full p-4.5 rounded-2xl bg-slate-50 hover:bg-slate-100/90 dark:bg-slate-800/80 dark:hover:bg-slate-750 border border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 flex flex-col items-center text-center gap-2 transition-all shadow-md group cursor-pointer active:scale-98">
+6607:           <div class="w-13 h-13 rounded-2xl bg-blue-500/20 text-blue-600 dark:text-blue-400 border border-blue-400/40 flex items-center justify-center group-hover:scale-105 transition-transform shadow-xs">
+6608:             <i data-lucide="edit-3" class="w-7 h-7"></i>
+6609:           </div>
+6610:           <div>
+6611:             <span class="block font-black text-base text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">Digitar Despesa</span>
+6612:             <span class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 block max-w-sm">Formulário completo com parcelamento, cartões, categorias e data</span>
+6613:           </div>
+6614:         </button>
+6615: 
+6616: 
+6617: 
+6618:         <!-- 2ª OPÇÃO: ESCANEAR NOTA FISCAL DIRETO PARA TRANSAÇÕES -->
+6619:         <button type="button" onclick="startInvoiceQrScanFromHub();" class="w-full p-4.5 rounded-2xl bg-slate-50 hover:bg-slate-100/90 dark:bg-slate-800/80 dark:hover:bg-slate-750 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-500 flex flex-col items-center text-center gap-2 transition-all shadow-md group cursor-pointer active:scale-98">
+6620:           <div class="w-13 h-13 rounded-2xl bg-purple-500/20 text-purple-600 dark:text-purple-400 border border-purple-400/40 flex items-center justify-center group-hover:scale-105 transition-transform shadow-xs">
+6621:             <i data-lucide="qr-code" class="w-7 h-7 text-purple-600 dark:text-purple-400"></i>
+6622:           </div>
+6623:           <div>
+6624:             <span class="block font-black text-base text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">Escanear Nota Fiscal (QR Code)</span>
+6625:             <span class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 block max-w-sm">Leitura de cupom fiscal NFC-e direto na tabela de transações</span>
+6626:           </div>
+6627:         </button>
+6628: 
+6629:       </div>
+6630:     </div>
+6631:   </div>
+6632: 
+6633:   <!-- ============================================================== -->
+6634:   <!-- MODAL: GERENCIAR E EXCLUIR ESTABELECIMENTOS (V4.9)             -->
+6635:   <!-- ============================================================== -->
+6636:   <div id="modalManageStores" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+6637:     <div class="bg-white rounded-none max-w-md w-full p-5 sm:p-6 shadow-2xl relative text-xs border border-slate-300">
+6638:       <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+6639:         <div class="flex items-center gap-2">
+6640:           <i data-lucide="store" class="w-4 h-4 text-blue-600"></i>
+6641:           <h3 class="font-bold text-sm text-slate-800">Gerenciar Estabelecimentos</h3>
+6642:         </div>
+6643:         <button onclick="closeManageStoresModal()" class="p-1 text-slate-300 hover:text-slate-500 dark:text-slate-600 dark:hover:text-slate-400">
+6644:           <i data-lucide="x" class="w-4 h-4"></i>
+6645:         </button>
+6646:       </div>
+6647: 
+6648:       <div class="mt-4 space-y-3">
+6649:         <p class="text-[11px] text-slate-500">Exclua estabelecimentos ou renomeie em lote para corrigir leituras de OCR:</p>
+6650:         <div id="storesManagementList" class="space-y-2 max-h-60 overflow-y-auto custom-scrollbar divide-y divide-slate-100">
+6651:           <!-- Injetado dinamicamente via JS -->
+6652:         </div>
+6653:       </div>
+6654: 
+6655:       <div class="pt-3 mt-4 border-t border-slate-200 flex justify-end">
+6656:         <button type="button" onclick="closeManageStoresModal()" class="px-4 py-1.5 bg-slate-100 text-slate-700 font-bold rounded-none border border-slate-300">
+6657:           Fechar
+6658:         </button>
+6659:       </div>
+6660:     </div>
+6661:   </div>
+6662: 
+6663:     <!-- MODAL: CONFERÊNCIA DE SALDO REAL DO BANCO -->
+6664:   <div id="modalBankCheck" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+6665:     <div class="bg-white rounded-none max-w-sm w-full p-6 shadow-2xl relative text-xs border border-slate-300">
+6666:       <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+6667:         <div class="flex items-center gap-2">
+6668:           <div class="p-2 bg-purple-100 text-purple-700 rounded-none">
+6669:             <i data-lucide="landmark" class="w-5 h-5"></i>
+6670:           </div>
+6671:           <h3 class="font-bold text-base text-slate-800">Saldo Atual no Banco</h3>
+6672:         </div>
+6673:         <button onclick="closeBankCheckModal()" class="p-1 text-slate-300 hover:text-slate-500 dark:text-slate-600 dark:hover:text-slate-400">
+6674:           <i data-lucide="x" class="w-5 h-5"></i>
+6675:         </button>
+6676:       </div>
+6677: 
+6678:       <form onsubmit="handleSaveBankCheck(event)" class="space-y-3 mt-4">
+6679:         <div>
+6680:           <label class="block font-bold text-slate-700 mb-1">Qual o valor exato na sua conta agora?</label>
+6681:           <input type="number" step="0.01" id="inputBankCheckVal" required placeholder="0,00" class="w-full px-3 py-2 text-lg font-black text-purple-700 rounded-none border border-slate-300 focus:ring-1 focus:ring-purple-500 focus:outline-none">
+6682:         </div>
+6683:         <p class="text-[11px] text-slate-500 leading-relaxed">
+6684:           Essa verificação salva a data e hora exatas da consulta e compara com o saldo livre do app, ajudando você a identificar se faltou lançar algum cupom de compra.
+6685:         </p>
+6686:         <div class="pt-2 flex items-center justify-end gap-2">
+6687:           <button type="button" onclick="closeBankCheckModal()" class="px-4 py-2 bg-slate-100 text-slate-600 font-bold rounded-none border border-slate-300">Cancelar</button>
+6688:           <button type="submit" class="px-5 py-2 bg-purple-600 text-white font-bold rounded-none shadow-sm">Salvar Conferência</button>
+6689:         </div>
+6690:       </form>
+6691:     </div>
+6692:   </div>
+6693: 
+6694:   <!-- MODAL: CRIAR NOVO PORQUINHO 🐷 -->
+6695:   <div id="modalCreatePiggy" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-xl z-50 flex items-center justify-center p-4">
+6696:     <div class="relative w-full max-w-sm p-6 sm:p-7 rounded-[32px] overflow-hidden border border-white/25 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8),inset_0_1.5px_1.5px_rgba(255,255,255,0.45)] text-white" style="background: radial-gradient(circle at 50% 0%, rgba(30, 85, 195, 0.45) 0%, rgba(10, 26, 65, 0.90) 58%, rgba(5, 12, 32, 0.98) 100%); backdrop-filter: blur(28px) saturate(190%); -webkit-backdrop-filter: blur(28px) saturate(190%);">
+6697:       <div class="flex items-center justify-between pb-3 border-b border-white/15">
+6698:         <div class="flex items-center gap-2">
+6699:           <span class="text-xl">🐷</span>
+6700:           <h3 class="font-black text-base text-white">Novo Porquinho / Meta</h3>
+6701:         </div>
+6702:         <button type="button" onclick="closeCreatePiggyModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-all cursor-pointer">
+6703:           <i data-lucide="x" class="w-4 h-4"></i>
+6704:         </button>
+6705:       </div>
+6706: 
+6707:       <form onsubmit="handleCreatePiggy(event)" class="space-y-3 mt-4 text-xs">
+6708:         <div>
+6709:           <label class="block font-bold text-blue-100 mb-1">Nome do Objetivo</label>
+6710:           <input type="text" id="inputNewPiggyName" required placeholder="Ex.: Viagem de Férias, Reforma, Carro..." class="w-full px-3 py-2.5 rounded-xl border border-white/25 bg-white/10 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-sky-400">
+6711:         </div>
+6712:         <div>
+6713:           <label class="block font-bold text-blue-100 mb-1">Destino da Viagem <span class="text-[10px] font-normal text-sky-200/80">(Opcional para Cofrinho de Viagem)</span></label>
+6714:           <input type="text" id="inputNewPiggyDestino" placeholder="Ex.: Gramado, Maragogi, Orlando, Paris, Buenos Aires..." class="w-full px-3 py-2.5 rounded-xl border border-white/25 bg-white/10 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-sky-400">
+6715:         </div>
+6716:         <div class="grid grid-cols-2 gap-2">
+6717:           <div>
+6718:             <label class="block font-bold text-blue-100 mb-1">Meta Alvo (R$)</label>
+6719:             <input type="number" step="100" id="inputNewPiggyTarget" required placeholder="3000" class="w-full px-3 py-2.5 font-bold rounded-xl border border-white/25 bg-white/10 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-sky-400">
+6720:           </div>
+6721:           <div>
+6722:             <label class="block font-bold text-blue-100 mb-1">Ícone</label>
+6723:             <select id="inputNewPiggyIcon" class="w-full px-3 py-2 rounded-xl border border-white/25 bg-white/10 text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-400">
+6724:               <option value="🐷" class="bg-slate-900 text-white">🐷 Porquinho</option>
+6725:               <option value="✈️" class="bg-slate-900 text-white">✈️ Viagem</option>
+6726:               <option value="🏠" class="bg-slate-900 text-white">🏠 Casa / Reforma</option>
+6727:               <option value="🛡️" class="bg-slate-900 text-white">🛡️ Reserva Emergência</option>
+6728:               <option value="🚗" class="bg-slate-900 text-white">🚗 Carro / Moto</option>
+6729:               <option value="💍" class="bg-slate-900 text-white">💍 Sonho Especial</option>
+6730:             </select>
+6731:           </div>
+6732:         </div>
+6733:         <p class="text-[10px] text-sky-200/80">Todos os porquinhos iniciam zerados em R$ 0,00.</p>
+6734:         <div class="pt-2 flex items-center justify-end gap-2">
+6735:           <button type="button" onclick="closeCreatePiggyModal()" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-bold rounded-xl border border-white/20 transition-all cursor-pointer">Cancelar</button>
+6736:           <button type="submit" class="px-5 py-2.5 bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-black rounded-xl shadow-md transition-all cursor-pointer">Criar Porquinho</button>
+6737:         </div>
+6738:       </form>
+6739:     </div>
+6740:   </div>
+6741: 
+6742:   <!-- MODAL: DEPÓSITO NO COFRINHO ESPECÍFICO -->
+6743:   <div id="modalPiggyDepositSpecific" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+6744:     <div class="bg-white rounded-none max-w-sm w-full p-6 shadow-2xl relative text-xs border border-slate-300">
+6745:       <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+6746:         <div class="flex items-center gap-2">
+6747:           <span class="text-xl" id="depositPiggyIconHeader">🐷</span>
+6748:           <h3 class="font-bold text-base text-slate-800" id="depositPiggyTitleHeader">Guardar no Porquinho</h3>
+6749:         </div>
+6750:         <button onclick="closePiggyDepositSpecificModal()" class="p-1 text-slate-300 hover:text-slate-500 dark:text-slate-600 dark:hover:text-slate-400">
+6751:           <i data-lucide="x" class="w-5 h-5"></i>
+6752:         </button>
+6753:       </div>
+6754: 
+6755:       <form onsubmit="handleConfirmPiggyDeposit(event)" class="space-y-3 mt-4">
+6756:         <input type="hidden" id="depositPiggyTargetId">
+6757:         <div>
+6758:           <label class="block font-bold text-slate-700 mb-1">Valor a Guardar (R$)</label>
+6759:           <input type="number" step="0.01" id="depositPiggyVal" required placeholder="0,00" class="w-full px-3 py-2 text-lg font-black text-blue-600 rounded-none border border-slate-300 focus:ring-1 focus:ring-blue-500 focus:outline-none">
+6760:         </div>
+6761:         <div>
+6762:           <label class="block font-bold text-slate-700 mb-1">Motivo / Origem</label>
+6763:           <input type="text" id="depositPiggyDesc" required placeholder="Ex.: Economia do supermercado, sobra do mês..." class="w-full px-3 py-2 rounded-none border border-slate-300">
+6764:         </div>
+6765:         <label class="flex items-center gap-2 p-2.5 bg-slate-50 rounded-none border border-slate-200 cursor-pointer">
+6766:           <input type="checkbox" id="checkDepositDeductCycle" checked class="text-blue-600 rounded-none">
+6767:           <span class="text-[11px] font-medium text-slate-700">Descontar do Saldo Livre do ciclo ativo</span>
+6768:         </label>
+6769:         <div class="pt-2 flex items-center justify-end gap-2">
+6770:           <button type="button" onclick="closePiggyDepositSpecificModal()" class="px-4 py-2 bg-slate-100 text-slate-600 font-bold rounded-none border border-slate-300">Cancelar</button>
+6771:           <button type="submit" class="px-5 py-2 bg-blue-600 text-white font-bold rounded-none shadow-sm">Confirmar</button>
+6772:         </div>
+6773:       </form>
+6774:     </div>
+6775:   </div>
+6776: 
+6777:   <!-- MODAL: RESGATE DO COFRINHO ESPECÍFICO -->
+6778:   <div id="modalPiggyWithdrawSpecific" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+6779:     <div class="bg-white rounded-none max-w-sm w-full p-6 shadow-2xl relative text-xs border border-slate-300">
+6780:       <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+6781:         <div class="flex items-center gap-2">
+6782:           <span class="text-xl">💰</span>
+6783:           <h3 class="font-bold text-base text-slate-800" id="withdrawPiggyTitleHeader">Resgatar do Porquinho</h3>
+6784:         </div>
+6785:         <button onclick="closePiggyWithdrawSpecificModal()" class="p-1 text-slate-300 hover:text-slate-500 dark:text-slate-600 dark:hover:text-slate-400">
+6786:           <i data-lucide="x" class="w-5 h-5"></i>
+6787:         </button>
+6788:       </div>
+6789: 
+6790:       <form onsubmit="handleConfirmPiggyWithdraw(event)" class="space-y-3 mt-4">
+6791:         <input type="hidden" id="withdrawPiggyTargetId">
+6792:         <div>
+6793:           <label class="block font-bold text-slate-700 mb-1">Valor a Resgatar (R$)</label>
+6794:           <input type="number" step="0.01" id="withdrawPiggyVal" required placeholder="0,00" class="w-full px-3 py-2 text-lg font-black text-slate-800 rounded-none border border-slate-300 focus:ring-1 focus:ring-blue-500 focus:outline-none">
+6795:         </div>
+6796:         <div>
+6797:           <label class="block font-bold text-slate-700 mb-1">Motivo do Resgate</label>
+6798:           <input type="text" id="withdrawPiggyDesc" required placeholder="Ex.: Manutenção, imprevisto..." class="w-full px-3 py-2 rounded-none border border-slate-300">
+6799:         </div>
+6800:         <p class="text-[11px] text-slate-500 p-2 bg-slate-50 rounded-none border border-slate-200">O valor resgatado entrará como Receita de Resgate no ciclo ativo.</p>
+6801:         <div class="pt-2 flex items-center justify-end gap-2">
+6802:           <button type="button" onclick="closePiggyWithdrawSpecificModal()" class="px-4 py-2 bg-slate-100 text-slate-600 font-bold rounded-none border border-slate-300">Cancelar</button>
+6803:           <button type="submit" class="px-5 py-2 bg-blue-600 text-white font-bold rounded-none shadow-sm">Confirmar Resgate</button>
+6804:         </div>
+6805:       </form>
+6806:     </div>
+6807:   </div>
+6808: 
+6809:   <!-- MODAL: NOVO LANÇAMENTO MANUAL -->
+6810:   
+6811:   <!-- ========================================== -->
+6812:   <!-- MODAL: LEITURA INTELIGENTE DE NOTA FISCAL  -->
+6813:   <!-- ========================================== -->
+6814:   <!-- ========================================== -->
+6815:   <!-- MODAL: LEITURA INTELIGENTE DE NOTA FISCAL (FOTOGRAFAR CUPOM DIRETO) -->
+6816:   <!-- ========================================== -->
+6817:   <div id="modalInvoiceScan" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+6818:     <div class="bg-white rounded-none max-w-lg w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto custom-scrollbar border border-slate-300">
+6819:       
+6820:       <!-- Cabeçalho Limpo: Fotografar Nota Fiscal -->
+6821:       <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+6822:         <div class="flex items-center gap-2.5">
+6823:           <div class="p-2 bg-emerald-600 text-white rounded-none shadow-sm">
+6824:             <i data-lucide="camera" class="w-5 h-5"></i>
+6825:           </div>
+6826:           <div>
+6827:             <h3 class="font-bold text-sm sm:text-base text-slate-800">Fotografar Nota Fiscal / Cupom</h3>
+6828:             <p class="text-[11px] text-slate-500">Extração de dados 100% local no aparelho com Google ML Kit. Sem limites de requisições e sem custos de API.</p>
+6829:           </div>
+6830:         </div>
+6831:         <button onclick="closeInvoiceScanModal()" class="p-1 text-slate-300 hover:text-slate-500 dark:text-slate-600 dark:hover:text-slate-400">
+6832:           <i data-lucide="x" class="w-5 h-5"></i>
+6833:         </button>
+6834:       </div>
+6835: 
+6836:       <div class="mt-4 space-y-3.5 text-xs">
+6837:         
+6838:         <!-- Área de Captura e Processamento de Cupom Fiscal -->
+6839:         <div class="border-2 border-dashed border-emerald-400 p-4 sm:p-5 text-center bg-emerald-50/40 rounded-2xl">
+6840:           <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-2 shadow-sm">
+6841:             <i data-lucide="camera" class="w-6 h-6"></i>
+6842:           </div>
+6843:           <p class="font-black text-slate-800 text-sm">Fotografar Nota Fiscal / Cupom (Google ML Kit)</p>
+6844:           <p class="text-[11px] text-slate-500 mt-1 max-w-sm mx-auto">Aponte para o QR-Code da nota fiscal ou tire uma foto clara do cupom impresso utilizando os botões de ação fixos no rodapé abaixo.</p>
+6845: 
+6846:           <input type="file" id="inputInvoiceFile" accept="image/*" capture="environment" class="hidden" onchange="handleInvoiceFilesSelected(event)">
+6847:           <input type="file" id="inputInvoiceGalleryFile" accept="image/*" multiple class="hidden" onchange="handleInvoiceFilesSelected(event)">
+6848:           
+6849:           <!-- Status do OCR / IA -->
+6850:           <div id="invoiceOcrStatus" class="mt-2 text-[11px] font-semibold text-slate-600"></div>
+6851:           <details id="invoiceOcrDiagnostics" class="hidden mt-2 rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs text-slate-700">
+6852:             <summary class="cursor-pointer font-semibold">Diagn?stico do reconhecimento</summary>
+6853:             <pre id="invoiceOcrRawText" class="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words font-mono text-[10px]"></pre>
+6854:           </details>
+6855:         </div>
+6856: 
+6857:         <!-- Galeria de Fotos Anexadas (Múltiplas Fotos) -->
+6858:         <div id="invoicePhotosGallery" class="space-y-1.5">
+6859:           <!-- Miniaturas dinâmicas com botões -->
+6860:         </div>
+6861: 
+6862:         <!-- Alerta Inteligente de Desduplicação -->
+6863:         <div id="invoiceDeduplicationBadge" class="hidden p-2.5 bg-emerald-50 border border-emerald-300 text-emerald-800 text-[11px] font-semibold flex items-center justify-between">
+6864:           <div class="flex items-center gap-1.5">
+6865:             <i data-lucide="scissors" class="w-3.5 h-3.5 text-emerald-600"></i>
+6866:             <span id="deduplicationCountText">Desduplicação Ativa: itens repetidos das fotos descartados!</span>
+6867:           </div>
+6868:           <span class="text-[10px] bg-emerald-200 px-1.5 py-0.5 font-bold">100% Único</span>
+6869:         </div>
+6870: 
+6871:         <!-- Itens Discriminados Extraídos pela IA para a Lista de Compras -->
+6872:         <div id="invoiceExtractedItemsCard" class="p-3 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 rounded-xl space-y-2">
+6873:           <div class="flex items-center justify-between">
+6874:             <span class="font-extrabold text-xs text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
+6875:               <span>🛒</span><span>Itens Identificados para o Histórico de Compras:</span>
+6876:             </span>
+6877:             <span id="invoiceItemsCountBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-300">
+6878:               0 itens
+6879:             </span>
+6880:           </div>
+6881:           <div id="invoiceExtractedItemsList" class="max-h-52 overflow-y-auto space-y-1.5 pr-1 custom-scrollbar text-[11px]">
+6882:             <span class="text-slate-400 italic">Ao tirar a foto da nota, os produtos e valores individuais lidos pela IA aparecerão aqui e entrarão no comparador de preços!</span>
+6883:           </div>
+6884:         </div>
+6885: 
+6886:         <!-- Dados Extraídos para Validação do Usuário -->
+6887:         <div class="p-3 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+6888:           <div class="flex items-center justify-between">
+6889:             <span class="font-bold text-slate-800 dark:text-slate-200 text-xs">Dados Reconhecidos para a Tabela:</span>
+6890:             <button type="button" onclick="simulateSmartReceiptExtract()" class="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 underline hover:text-emerald-900">
+6891:               ⚡ Simular Leitura Rápida
+6892:             </button>
+6893:           </div>
+6894:           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+6895:             <div>
+6896:               <label class="block text-[10px] text-slate-500 font-bold">Estabelecimento</label>
+6897:               <input type="text" id="invoiceExtractedStore" value="" placeholder="Nome da Loja / Mercado (lido da foto)" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-semibold">
+6898:             </div>
+6899:             <div>
+6900:               <div class="flex items-center justify-between">
+6901:                 <label class="block text-[10px] text-slate-500 font-bold">Valor Total (R$)</label>
+6902:                 <button type="button" onclick="applySumToInvoiceTotal()" class="text-[9px] font-extrabold text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-0.5" title="Preencher com a soma dos itens validados">
+6903:                   🔄 Usar soma validados
+6904:                 </button>
+6905:               </div>
+6906:               <input type="text" inputmode="numeric" id="invoiceExtractedTotal" value="" placeholder="0,00" class="w-full px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-xs font-bold">
+6907:             </div>
+6908:             <div>
+6909:               <label class="block text-[10px] text-slate-500 font-bold">Data da Compra</label>
+6910:               <input type="date" id="invoiceExtractedDate" class="w-full px-2 py-1.5 border border-slate-300 bg-white text-xs">
+6911:             </div>
+6912:             <div>
+6913:               <label class="block text-[10px] text-slate-500 font-bold">Forma de Pagamento</label>
+6914:               <select id="invoiceExtractedPayment" class="w-full px-2 py-1.5 border border-slate-300 bg-white text-xs">
+6915:                 <option value="Cartão de Crédito">💳 Cartão de Crédito</option>
+6916:                 <option value="PIX">⚡ PIX</option>
+6917:                 <option value="Cartão de Débito">💳 Débito</option>
+6918:                 <option value="Dinheiro">💵 Dinheiro</option>
+6919:               </select>
+6920:             </div>
+6921:           </div>
+6922:         </div>
+6923: 
+6924:         <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-200">
+6925:           <button type="button" onclick="closeInvoiceScanModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-xl border border-slate-300">
+6926:             Cancelar
+6927:           </button>
+6928:           <button type="button" onclick="confirmSaveInvoiceData()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-sm flex items-center gap-1.5">
+6929:             <i data-lucide="check" class="w-4 h-4"></i>
+6930:             <span>Confirmar & Incluir no Mês</span>
+6931:           </button>
+6932:         </div>
+6933: 
+6934:         <!-- RODAPÉ FIXO: ESCANEAR QR-CODE DA NOTA FISCAL (NFC-E) -->
+6935:         <div class="sticky bottom-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pt-3 pb-1 mt-4 shadow-md z-20">
+6936:           <div class="flex items-center justify-center max-w-lg mx-auto">
+6937:             <button type="button" onclick="triggerScanQrWithNativeCamera()" class="w-full py-3 px-4 bg-slate-900 hover:bg-slate-800 active:scale-98 text-white font-black text-xs sm:text-sm rounded-2xl flex items-center justify-center gap-2.5 shadow-md transition-all cursor-pointer" title="Escanear QR-Code NFC-e da Nota Fiscal">
+6938:               <i data-lucide="qr-code" class="w-5 h-5 text-emerald-400"></i>
+6939:               <span>Escanear QR-Code da Nota Fiscal</span>
+6940:             </button>
+6941:           </div>
+6942:         </div>
+6943: 
+6944:       </div>
+6945:     </div>
+6946:   </div>
+6947: 
+6948:   <!-- MODAL DE ALERTA: NOTA FISCAL JÁ LIDA / DUPLICADA -->
+6949:   <div id="modalDuplicateInvoiceAlert" style="display: none;" class="hidden fixed inset-0 z-[999999] flex items-center justify-center p-4">
+6950:     <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-sm" onclick="cancelDuplicateInvoiceAction()"></div>
+6951:     <div class="relative z-10 max-w-sm w-full bg-white dark:bg-slate-900 border-2 border-rose-500 dark:border-rose-500 rounded-3xl shadow-2xl p-5 space-y-3.5 animate-in fade-in zoom-in-95 duration-200">
+6952:       <div class="flex items-center gap-3">
+6953:         <div class="w-11 h-11 rounded-2xl bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center text-2xl shrink-0 font-bold shadow-xs">
+6954:           🛑
+6955:         </div>
+6956:         <div>
+6957:           <h3 class="text-sm font-black text-rose-600 dark:text-rose-400 leading-tight">Nota Fiscal Já Utilizada!</h3>
+6958:           <p class="text-[11px] text-slate-500 dark:text-slate-400 font-bold">Cupom já lançado anteriormente • Não aceito</p>
+6959:         </div>
+6960:       </div>
+6961: 
+6962:       <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed font-medium">
+6963:         Esta nota fiscal já foi escaneada e cadastrada no aplicativo. Para evitar produtos e despesas duplicadas no seu controle, ela não será aceita novamente.
+6964:       </p>
+6965: 
+6966:   <!-- Card de Detalhes da Nota Já Lida -->
+6967:       <div class="bg-amber-50/80 dark:bg-slate-800/80 p-3 rounded-2xl border border-amber-200 dark:border-amber-900/60 text-xs space-y-1 text-slate-700 dark:text-slate-300">
+6968:         <div class="flex justify-between">
+6969:           <span class="text-slate-500 text-[11px]">Estabelecimento:</span>
+6970:           <strong id="dupInvoiceStore" class="text-slate-900 dark:text-white font-bold">Mercado</strong>
+6971:         </div>
+6972:         <div class="flex justify-between">
+6973:           <span class="text-slate-500 text-[11px]">Valor Total:</span>
+6974:           <strong id="dupInvoiceTotal" class="text-emerald-700 dark:text-emerald-400 font-mono font-bold">R$ 0,00</strong>
+6975:         </div>
+6976:         <div class="flex justify-between">
+6977:           <span class="text-slate-500 text-[11px]">Lida em:</span>
+6978:           <span id="dupInvoiceDate" class="font-medium text-[11px]">--/--/----</span>
+6979:         </div>
+6980:         <div id="dupInvoiceKeyRow" class="hidden pt-1 border-t border-amber-200/60 dark:border-slate-700 text-[10px] font-mono break-all text-slate-500">
+6981:           Chave: <span id="dupInvoiceKey">...</span>
+6982:         </div>
+6983:       </div>
+6984: 
+6985:       <div class="flex items-center gap-2 pt-1">
+6986:         <button type="button" onclick="cancelDuplicateInvoiceAction()" class="flex-1 py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl text-xs shadow-md shadow-emerald-600/20 active:scale-95 transition-all cursor-pointer text-center">
+6987:           Cancelar (Não Duplicar)
+6988:         </button>
+6989:         <button type="button" onclick="proceedDuplicateInvoiceAction()" class="py-2.5 px-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400 font-bold rounded-xl text-xs active:scale-95 transition-colors cursor-pointer text-center whitespace-nowrap">
+6990:           Conferir Mesmo Assim
+6991:         </button>
+6992:       </div>
+6993:     </div>
+6994:   </div>
+6995: 
+6996:   <div id="modalNewTx" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xl z-50 hidden flex items-center justify-center p-3 sm:p-4">
+6997:     <div class="bg-white/95 dark:bg-slate-900/95 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto custom-scrollbar border border-white/60 dark:border-slate-700/60 text-slate-800 dark:text-slate-100 backdrop-blur-2xl">
+6998:       <div class="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-slate-700/80">
+6999:         <div class="flex items-center gap-2.5">
+7000:           <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-white flex items-center justify-center shadow-md">
+7001:             <i data-lucide="plus" class="w-5 h-5 text-white stroke-[2.8]"></i>
+7002:           </div>
+7003:           <div>
+7004:             <h3 class="font-black text-base text-slate-900 dark:text-white tracking-tight leading-tight">Novo Lançamento</h3>
+7005:             <span class="text-[10px] text-slate-500 dark:text-slate-400">Receitas, despesas diárias e compromissos</span>
+7006:           </div>
+7007:         </div>
+7008:         <button type="button" onclick="closeNewTxModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-95 flex items-center justify-center text-slate-600 dark:text-slate-200 transition-all cursor-pointer">
+7009:           <i data-lucide="x" class="w-4 h-4 stroke-[2.5]"></i>
+7010:         </button>
+7011:       </div>
+7012: 
+7013:       <!-- BOTÃO DESTACADO: CADASTRAR VENCIMENTO DE CONTA / RECORRENTE -->
+7014:       <div class="mt-3 p-3 rounded-2xl bg-gradient-to-r from-amber-50 via-blue-50 to-indigo-50 dark:from-amber-950/40 dark:via-blue-950/40 dark:to-indigo-950/40 border border-amber-300/80 dark:border-amber-700/50 flex items-center justify-between gap-2 cursor-pointer hover:border-amber-400 transition-all active:scale-98 shadow-sm" onclick="closeNewTxModal(); openBillsReminderModal();" title="Toque para cadastrar uma conta com vencimento mensal">
+7015:         <div class="flex items-center gap-2.5 min-w-0">
+7016:           <span class="text-xl flex-shrink-0">📅</span>
+7017:           <div class="min-w-0 leading-tight">
+7018:             <strong class="text-xs font-black text-amber-800 dark:text-amber-300 block truncate">Cadastrar Vencimento de Conta</strong>
+7019:             <span class="text-[10px] text-slate-600 dark:text-slate-300 block truncate">Agendar boleto ou conta fixa que vence todo mês</span>
+7020:           </div>
+7021:         </div>
+7022:         <button type="button" class="px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[10px] flex-shrink-0 shadow-xs">
+7023:           + Agendar
+7024:         </button>
+7025:       </div>
+7026: 
+7027: 
+7028: 
+7029:         <form onsubmit="handleSaveNewTx(event)" class="space-y-3 mt-3 text-xs">
+7030:         <div>
+7031:           <label class="block font-bold text-slate-700 mb-1">Tipo de Lançamento</label>
+7032:           <div class="grid grid-cols-3 gap-2">
+7033:             <label class="flex items-center justify-center gap-1 p-2 rounded-none border border-slate-300 cursor-pointer hover:bg-emerald-50 has-[:checked]:bg-emerald-50 has-[:checked]:border-emerald-600 has-[:checked]:text-emerald-800">
+7034:               <input type="radio" name="newTxTipo" value="Receita" onchange="updateTxTipoExplanation('new')" class="hidden">
+7035:               <span class="font-bold">🟢 Receita</span>
+7036:             </label>
+7037:             <label class="flex items-center justify-center gap-1 p-2 rounded-none border border-slate-300 cursor-pointer hover:bg-blue-50 has-[:checked]:bg-blue-50 has-[:checked]:border-blue-600 has-[:checked]:text-blue-800">
+7038:               <input type="radio" name="newTxTipo" value="Despesa Fixa" onchange="updateTxTipoExplanation('new')" class="hidden">
+7039:               <span class="font-bold">🔵 Fixa</span>
+7040:             </label>
+7041:             <label class="flex items-center justify-center gap-1 p-2 rounded-none border border-slate-300 cursor-pointer hover:bg-amber-50 has-[:checked]:bg-amber-50 has-[:checked]:border-amber-600 has-[:checked]:text-amber-800">
+7042:               <input type="radio" name="newTxTipo" value="Despesa Variável" checked onchange="updateTxTipoExplanation('new')" class="hidden">
+7043:               <span class="font-bold">🟠 Variável</span>
+7044:             </label>
+7045:           </div>
+7046:           <!-- Explicação Clara do Tipo de Lançamento -->
+7047:           <div id="newTxTipoExplanation" class="mt-2 p-2.5 rounded-none bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[11px] leading-relaxed transition-all">
+7048:             <span class="font-bold text-amber-700 dark:text-amber-300 block">🟠 Despesa Variável:</span>
+7049:             <span class="text-slate-600 dark:text-slate-300">Gastos flexíveis do dia a dia cujo valor muda a cada mês (ex: supermercado, farmácia, restaurantes, lazer, presentes).</span>
+7050:           </div>
+7051:         </div>
+7052: 
+7053:         <div>
+7054:           <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1">Descrição / Estabelecimento</label>
+7055:           <input type="text" id="newTxDescricao" required oninput="checkPreviousExpenseHint(this.value, 'newTx')" placeholder="Ex.: Restaurante Vila Palazzo, IPTU, Seguro Carro..." class="w-full px-3 py-2 rounded-none border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:ring-1 focus:ring-blue-500 focus:outline-none text-slate-900 dark:text-slate-100">
+7056:           <div id="newTxPreviousHint" class="hidden mt-1.5"></div>
+7057:         </div>
+7058: 
+7059:         <div class="grid grid-cols-2 gap-2">
+7060:           <div>
+7061:             <label class="block font-bold text-slate-700 mb-1">Valor (R$)</label>
+7062:             <input type="text" inputmode="numeric" id="newTxValor" required placeholder="0,00" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 focus:ring-2 focus:ring-blue-500 focus:outline-none font-bold text-slate-800 dark:text-slate-100">
+7063:           </div>
+7064:           <div>
+7065:               <label class="block font-bold text-slate-700 dark:text-slate-200 mb-1.5 text-xs">Data do Lançamento</label>
+7066:               <!-- Atalhos de 1 Toque -->
+7067:               <div class="w-full">
+7068:                 <input type="date" id="newTxData" required class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold focus:ring-1 focus:ring-blue-500">
+7069:               </div>
+7070:             </div>
+7071:         </div>
+7072: 
+7073:         <div class="grid grid-cols-2 gap-2">
+7074:           <div>
+7075:             <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Categoria</label>
+7076:             <input type="hidden" id="newTxCategoria" value="Alimentação">
+7077:             <button type="button" onclick="openSoberTilePicker('categoria', 'newTxCategoria', 'Selecionar Categoria')" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold flex items-center justify-between shadow-2xs hover:border-blue-400 cursor-pointer">
+7078:               <span id="btnPickerText_newTxCategoria">🛒 Alimentação</span>
+7079:               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+7080:             </button>
+7081:           </div>
+7082:           <div>
+7083:             <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Responsável</label>
+7084:             <input type="hidden" id="newTxResponsavel" value="Comum">
+7085:             <button type="button" onclick="openSoberTilePicker('responsavel', 'newTxResponsavel', 'Quem pagou?')" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold flex items-center justify-between shadow-2xs hover:border-blue-400 cursor-pointer">
+7086:               <span id="btnPickerText_newTxResponsavel">👫 Comum (Casal)</span>
+7087:               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+7088:             </button>
+7089:           </div>
+7090:         </div>
+7091: 
+7092:         <div class="grid grid-cols-2 gap-2">
+7093:           <div>
+7094:             <label class="block font-bold text-slate-700 dark:text-slate-300 mb-1">Forma de Pagamento</label>
+7095:             <input type="hidden" id="newTxPagamento" value="Cartão de Crédito">
+7096:             <button type="button" onclick="openSoberTilePicker('pagamento', 'newTxPagamento', 'Forma de Pagamento')" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs font-bold flex items-center justify-between shadow-2xs hover:border-blue-400 cursor-pointer">
+7097:               <span id="btnPickerText_newTxPagamento">💳 Cartão de Crédito</span>
+7098:               <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400"></i>
+7099:             </button>
+7100:           </div>
+7101:           <div id="newTxCartaoContainer">
+7102:             <label class="block font-bold text-slate-700 mb-1">Cartão (Opcional)</label>
+7103:             <select id="newTxCartao" onchange="onTxCardChanged(this.value, 'newTxCustomCardBox')" class="w-full px-3 py-2 rounded-none border border-slate-300 focus:ring-1 focus:ring-blue-500 focus:outline-none">
+7104:               <option value="">Nenhum cartão específico</option>
+7105:             </select>
+7106:             <div id="newTxCustomCardBox" class="hidden mt-1.5">
+7107:               <input type="text" id="newTxCustomCardName" placeholder="Digite o nome do outro cartão..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 text-xs rounded-none focus:outline-none focus:ring-1 focus:ring-blue-500">
+7108:             </div>
+7109:           </div>
+7110:         </div>
+7111: 
+7112:         
+7113:         <!-- OPÇÃO DE CADASTRAR EM VENCIMENTOS DE CONTAS A PAGAR -->
+7114:         <div class="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 mt-2 flex items-center justify-between gap-2">
+7115:           <label class="flex items-center gap-2 cursor-pointer">
+7116:             <input type="checkbox" id="newTxSaveAsBillReminder" class="text-amber-600 rounded">
+7117:             <span class="font-bold text-amber-900 dark:text-amber-200 text-xs">📅 Cadastrar alerta de vencimento (Contas a Pagar)</span>
+7118:           </label>
+7119:           <button type="button" onclick="closeNewTxModal(); openBillsReminderModal();" class="text-[10px] font-extrabold text-amber-700 dark:text-amber-300 underline cursor-pointer flex-shrink-0">Ver Vencimentos</button>
+7120:         </div>
+7121: 
+7122:         <!-- CAMPO DE PARCELAMENTO NO MODAL DE LANÇAMENTO -->
+7123:         <div class="p-3 bg-slate-50 border border-slate-200 mt-2">
+7124:           <div class="flex items-center justify-between">
+7125:             <label class="flex items-center gap-2 cursor-pointer">
+7126:               <input type="checkbox" id="newTxCheckParcelado" onchange="toggleNewTxParcelas(this.checked)" class="text-blue-600">
+7127:               <span class="font-bold text-slate-700 text-xs">📦 Compra Parcelada no Cartão?</span>
+7128:             </label>
+7129:             <span class="text-[10px] text-slate-400">Opcional</span>
+7130:           </div>
+7131: 
+7132:           <div id="newTxBoxParcelas" class="hidden grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-slate-200">
+7133:             <div>
+7134:               <label class="block font-semibold text-slate-600 text-[11px] mb-1">Total de Parcelas</label>
+7135:               <select id="newTxTotalParcelas" onchange="calcNewTxParcelaValor()" class="w-full px-2 py-1.5 border border-slate-300 text-xs rounded-none bg-white">
+7136:                 <option value="2">2x</option>
+7137:                 <option value="3">3x</option>
+7138:                 <option value="4">4x</option>
+7139:                 <option value="5">5x</option>
+7140:                 <option value="6">6x</option>
+7141:                 <option value="8">8x</option>
+7142:                 <option value="10">10x</option>
+7143:                 <option value="12" selected>12x</option>
+7144:                 <option value="18">18x</option>
+7145:                 <option value="24">24x</option>
+7146:               </select>
+7147:             
+7148:               <div class="mt-2.5 pt-2 border-t border-slate-200 dark:border-slate-700">
+7149:                 <label class="block text-[11px] font-bold text-slate-700 dark:text-slate-300 mb-1">
+7150:                   Início das Parcelas (Para parcelamentos já iniciados antes):
+7151:                 </label>
+7152:                 <select id="newTxInicioParcelas" class="w-full px-2.5 py-1.5 text-xs rounded-xl border border-slate-300 dark:border-slate-700 dark:bg-slate-800 dark:text-white font-semibold">
+7153:                   <option value="0">Primeira parcela (1x) vence neste ciclo atual</option>
+7154:                   <option value="-1">Começou no mês passado (esta já é a parcela 2x)</option>
+7155:                   <option value="-2">Começou há 2 meses (esta já é a parcela 3x)</option>
+7156:                   <option value="-3">Começou há 3 meses (esta já é a parcela 4x)</option>
+7157:                   <option value="-4">Começou há 4 meses (esta já é a parcela 5x)</option>
+7158:                 </select>
+7159:                 <p class="text-[10px] text-slate-500 mt-0.5">Permite lançar compras parceladas que você esqueceu de cadastrar nos meses anteriores.</p>
+7160:               </div></div>
+7161:             <div>
+7162:               <label class="block font-semibold text-slate-600 text-[11px] mb-1">Valor de Cada Parcela</label>
+7163:               <input type="text" id="newTxValorParcelaDisplay" readonly class="w-full px-2 py-1.5 bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700 rounded-none">
+7164:             </div>
+7165:           </div>
+7166:         </div>
+7167: 
+7168:         <div class="p-3 bg-slate-50 rounded-none border border-slate-300">
+7169:           <label class="block font-bold text-slate-700 mb-1">Origem do Comprovante</label>
+7170:           <div class="grid grid-cols-2 gap-2 mt-1">
+7171:             <label class="flex items-center gap-1.5 p-1.5 bg-white rounded-none border border-slate-300 cursor-pointer has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50">
+7172:               <input type="radio" name="newTxOrigem" value="com_nota" checked class="text-blue-600">
+7173:               <span class="text-[11px] font-medium text-slate-700">🧾 Com Nota Fiscal</span>
+7174:             </label>
+7175:             <label class="flex items-center gap-1.5 p-1.5 bg-white rounded-none border border-slate-300 cursor-pointer has-[:checked]:border-amber-600 has-[:checked]:bg-amber-50">
+7176:               <input type="radio" name="newTxOrigem" value="extrato_banco" class="text-amber-600">
+7177:               <span class="text-[11px] font-medium text-slate-700">🏦 Sem Nota (Extrato)</span>
+7178:             </label>
+7179:           </div>
+7180:         </div>
+7181: 
+7182:         <div class="pt-2 flex items-center justify-end gap-2">
+7183:           <button type="button" onclick="closeNewTxModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-none border border-slate-300">Cancelar</button>
+7184:           <button type="submit" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-none shadow-sm">Salvar Lançamento</button>
+7185:         </div>
+7186:       </form>
+7187:     </div>
+7188:   </div>
+7189: 
+7190:   <!-- MODAL: EDITAR LANÇAMENTO -->
+7191:   <div id="modalEditTx" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+7192:     <div class="bg-white rounded-none max-w-md w-full p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto custom-scrollbar border border-slate-300">
+7193:       <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+7194:         <div class="flex items-center gap-2">
+7195:           <div class="p-2 bg-amber-50 text-amber-700 rounded-none">
+7196:             <i data-lucide="edit-3" class="w-5 h-5"></i>
+7197:           </div>
+7198:           <h3 class="font-bold text-base text-slate-800">Editar Lançamento</h3>
+7199:         </div>
+7200:         <button onclick="closeEditTxModal()" class="p-1 text-slate-300 hover:text-slate-500 dark:text-slate-600 dark:hover:text-slate-400">
+7201:           <i data-lucide="x" class="w-5 h-5"></i>
+7202:         </button>
+7203:       </div>
+7204: 
+7205:       <form onsubmit="handleSaveEditTx(event)" class="space-y-3 mt-4 text-xs">
+7206:         <!-- BANNER DE REVERSÃO DE PARCELAMENTO POR ENGANO -->
+7207:         <div id="boxReverterParcelamento" class="hidden p-3 mb-3 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 text-xs">
+7208:           <div class="flex items-center justify-between gap-2">
+7209:             <div class="flex items-center gap-2">
+7210:               <span class="text-base">📦</span>
+7211:               <div>
+7212:                 <strong class="text-purple-900 dark:text-purple-200 block">Compra Parcelada Detectada</strong>
+7213:                 <span class="text-[11px] text-purple-700 dark:text-purple-300" id="infoParcelaEdit">Parcela vinculada</span>
+7214:               </div>
+7215:             </div>
+7216:             <button type="button" onclick="confirmarReversaoParcelamento()" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-[11px] rounded-xl shadow-xs flex items-center gap-1 transition-all">
+7217:               <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+7218:               <span>Tornar À Vista</span>
+7219:             </button>
+7220:           </div>
+7221:           <div class="mt-2 pt-1.5 border-t border-purple-200 dark:border-purple-800 text-[10px] text-purple-800 dark:text-purple-300 flex items-center gap-1.5">
+7222:             <input type="checkbox" id="checkExcluirFuturas" checked class="rounded text-purple-600">
+7223:             <label for="checkExcluirFuturas">Excluir automaticamente todas as parcelas futuras irmãs</label>
+7224:           </div>
+7225:         </div>
+7226:         <input type="hidden" id="editTxId">
+7227: 
+7228:         <div>
+7229:           <label class="block font-bold text-slate-700 mb-1">Tipo de Lançamento</label>
+7230:           <div class="grid grid-cols-3 gap-2">
+7231:             <label class="flex items-center justify-center gap-1 p-2 rounded-none border border-slate-300 cursor-pointer hover:bg-emerald-50 has-[:checked]:bg-emerald-50 has-[:checked]:border-emerald-600 has-[:checked]:text-emerald-800">
+7232:               <input type="radio" name="editTxTipo" value="Receita" onchange="updateTxTipoExplanation('edit')" class="hidden">
+7233:               <span class="font-bold">🟢 Receita</span>
+7234:             </label>
+7235:             <label class="flex items-center justify-center gap-1 p-2 rounded-none border border-slate-300 cursor-pointer hover:bg-blue-50 has-[:checked]:bg-blue-50 has-[:checked]:border-blue-600 has-[:checked]:text-blue-800">
+7236:               <input type="radio" name="editTxTipo" value="Despesa Fixa" onchange="updateTxTipoExplanation('edit')" class="hidden">
+7237:               <span class="font-bold">🔵 Fixa</span>
+7238:             </label>
+7239:             <label class="flex items-center justify-center gap-1 p-2 rounded-none border border-slate-300 cursor-pointer hover:bg-amber-50 has-[:checked]:bg-amber-50 has-[:checked]:border-amber-600 has-[:checked]:text-amber-800">
+7240:               <input type="radio" name="editTxTipo" value="Despesa Variável" onchange="updateTxTipoExplanation('edit')" class="hidden">
+7241:               <span class="font-bold">🟠 Variável</span>
+7242:             </label>
+7243:           </div>
+7244:           <!-- Explicação Clara do Tipo de Lançamento -->
+7245:           <div id="editTxTipoExplanation" class="mt-2 p-2.5 rounded-none bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-[11px] leading-relaxed transition-all">
+7246:             <span class="font-bold text-slate-700 dark:text-slate-300 block">ℹ️ Selecione o tipo acima para ver a explicação.</span>
+7247:           </div>
+7248:         </div>
+7249: 
+7250:         <div>
