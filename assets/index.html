@@ -19,7 +19,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <script>
-    window.APP_BUILD_VERSION = "2.1.240+318";
+    window.APP_BUILD_VERSION = "2.1.241+319";
     try {
       var prevVer = localStorage.getItem('ctrlpig_html_version');
       if (prevVer && prevVer !== window.APP_BUILD_VERSION) {
@@ -379,6 +379,44 @@
     background-color: rgba(255, 255, 255, 0.25) !important;
   }
 
+
+    /* ============================================================== */
+    /* TEMA WHATSAPP CLEAN PARA O CHAT DA FAMILIA                     */
+    /* ============================================================== */
+    .wa-chat-bg {
+      background-color: #EFEAE2 !important;
+      background-image: 
+        radial-gradient(#d4cec4 1px, transparent 1px),
+        radial-gradient(#d4cec4 1px, #EFEAE2 1px) !important;
+      background-size: 24px 24px !important;
+      background-position: 0 0, 12px 12px !important;
+    }
+    .wa-bubble-sent {
+      background-color: #DCF8C6 !important;
+      color: #111b21 !important;
+      border: 1px solid #c3e6aa !important;
+      border-radius: 18px 18px 4px 18px !important;
+      box-shadow: 0 1px 2px rgba(11, 20, 26, 0.13) !important;
+    }
+    .wa-bubble-received {
+      background-color: #FFFFFF !important;
+      color: #111b21 !important;
+      border: 1px solid #e2e8f0 !important;
+      border-radius: 18px 18px 18px 4px !important;
+      box-shadow: 0 1px 2px rgba(11, 20, 26, 0.13) !important;
+    }
+    .wa-bubble-badge-sent {
+      color: #075E54 !important;
+    }
+    .wa-bubble-badge-recv {
+      color: #128C7E !important;
+    }
+    .wa-input-pill {
+      background-color: #FFFFFF !important;
+      border: 1px solid #E2E8F0 !important;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06) !important;
+    }
+    
 </style>
 
   <title>CtrlPig • Controle Financeiro Inteligente</title>
@@ -4738,21 +4776,24 @@ html, body {
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
     }
     #modalFamilyChat #chatMessagesFeed {
-      background: transparent !important;
+      background-color: #EFEAE2 !important;
+      background-image: 
+        radial-gradient(#d4cec4 1px, transparent 1px),
+        radial-gradient(#d4cec4 1px, #EFEAE2 1px) !important;
+      background-size: 24px 24px !important;
+      background-position: 0 0, 12px 12px !important;
     }
     #modalFamilyChat #chatRecipientBar {
-      background: rgba(7, 25, 51, 0.90) !important;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
-      backdrop-filter: blur(12px) !important;
+      background: #FFFFFF !important;
+      border-bottom: 1px solid #E2E8F0 !important;
     }
     #modalFamilyChat #chatInputFooter {
-      background: rgba(7, 25, 51, 0.95) !important;
-      border-top: 1px solid rgba(255, 255, 255, 0.15) !important;
-      backdrop-filter: blur(12px) !important;
+      background: #F0F2F5 !important;
+      border-top: 1px solid #E2E8F0 !important;
+      backdrop-filter: none !important;
     }
-    #modalFamilyChat input,
-    #modalFamilyChat textarea {
-      color: #ffffff !important;
+    #modalFamilyChat #chatMessageInput {
+      color: #111827 !important;
     }
 
     #heroGreetingTitle {
@@ -19012,10 +19053,10 @@ const INITIAL_ACTIVE_SHOPPING_LIST = [
         if (feedMessages) feedMessages.classList.remove('hidden');
         if (feedShopping) feedShopping.classList.add('hidden');
         if (btnConversa) {
-          btnConversa.className = 'flex-1 py-1.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all bg-blue-600 text-white shadow-xs relative cursor-pointer active:scale-98';
+          btnConversa.className = 'flex-1 py-1.5 px-3 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 transition-all bg-[#075E54] text-white shadow-xs relative cursor-pointer active:scale-98';
         }
         if (btnLista) {
-          btnLista.className = 'flex-1 py-1.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 cursor-pointer active:scale-98';
+          btnLista.className = 'flex-1 py-1.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer active:scale-98';
         }
         if (unreadBadge) unreadBadge.classList.add('hidden');
         setTimeout(() => {
@@ -19763,25 +19804,25 @@ const INITIAL_ACTIVE_SHOPPING_LIST = [
         let bubbleBg = '';
         let badgeHtml = '';
 
-        if (isRodrigo) {
+        if (m.isMe || isRodrigo) {
           alignCls = 'justify-end';
-          bubbleBg = 'bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-2xl rounded-tr-xs shadow-xs border border-slate-200 dark:border-slate-700';
-          badgeHtml = '<span class="inline-flex items-center gap-1 font-bold text-slate-700 dark:text-slate-300">👨 Rodrigo</span>';
+          bubbleBg = 'wa-bubble-sent';
+          badgeHtml = '<span class="inline-flex items-center gap-1 font-extrabold text-[11px] wa-bubble-badge-sent">👨 ' + escapeHtml(senderName) + '</span>';
         } else if (isMarcia) {
           alignCls = 'justify-start';
-          bubbleBg = 'bg-slate-100 dark:bg-slate-850 text-slate-800 dark:text-slate-200 rounded-2xl rounded-tl-xs shadow-2xs border border-slate-200/80 dark:border-slate-700/80';
-          badgeHtml = '<span class="inline-flex items-center gap-1 font-bold text-slate-700 dark:text-slate-300">👩 Márcia</span>';
+          bubbleBg = 'wa-bubble-received';
+          badgeHtml = '<span class="inline-flex items-center gap-1 font-extrabold text-[11px] wa-bubble-badge-recv">👩 Márcia</span>';
         } else {
           alignCls = 'justify-start';
-          bubbleBg = 'bg-slate-50 dark:bg-slate-900 text-slate-700 dark:text-slate-300 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xs';
+          bubbleBg = 'wa-bubble-received';
           const avatarIcon = m.avatar || '👤';
-          badgeHtml = `<span class="inline-flex items-center gap-1 font-bold text-slate-600 dark:text-slate-400">${avatarIcon} ${escapeHtml(senderName)}</span>`;
+          badgeHtml = `<span class="inline-flex items-center gap-1 font-extrabold text-[11px] wa-bubble-badge-recv">${avatarIcon} ${escapeHtml(senderName)}</span>`;
         }
 
         return `
           <div class="flex ${alignCls} mb-3 group">
             <div class="max-w-[85%] sm:max-w-[75%] p-3.5 ${bubbleBg} relative shadow-sm">
-              <div class="flex items-center justify-between gap-3 text-[11px] mb-1.5 pb-1 border-b border-slate-200/60 dark:border-slate-700/60">
+              <div class="flex items-center justify-between gap-3 text-[11px] mb-1.5 pb-1 border-b border-black/5">
                 ${badgeHtml}
                 <div class="flex items-center gap-1.5 text-slate-400 dark:text-slate-500">
                   <span class="text-[10px] font-medium">${m.time || ''}</span>
@@ -19798,7 +19839,7 @@ const INITIAL_ACTIVE_SHOPPING_LIST = [
                   </button>
                 </div>
               ` : ''}
-              <div class="text-xs sm:text-sm whitespace-pre-wrap leading-relaxed font-normal">${escapeHtml(m.text || '')}</div>
+              <div class="text-xs sm:text-sm whitespace-pre-wrap leading-relaxed font-normal text-[#111b21]">${escapeHtml(m.text || '')}</div>
               ${Array.isArray(m.actions) && m.actions.length > 0 ? `
                 <div class="mt-2.5 pt-2 border-t border-slate-200/60 dark:border-slate-700/60 flex flex-wrap gap-1.5">
                   ${m.actions.map(act => `
@@ -27228,7 +27269,7 @@ const INITIAL_ACTIVE_SHOPPING_LIST = [
   <!-- ============================================================== -->
   <!-- MODAL: CHAT DA FAMÍLIA (ESTILO WHATSAPP, COM SELEÇÃO DE MEMBRO + CONVERSAR & LISTA DE COMPRAS) -->
   <!-- ============================================================== -->
-  <div id="modalFamilyChat" class="full-screen-page fixed inset-0 z-[120] hidden flex flex-col w-full h-full overflow-hidden select-none" style="background-color: #071933; background-image: var(--liquid-bg-ambient), var(--liquid-bg-gradient); background-size: cover;">
+  <div id="modalFamilyChat" class="full-screen-page fixed inset-0 z-[120] hidden flex flex-col w-full h-full overflow-hidden select-none bg-slate-900" style="background-color: #0c1e36;">
     <!-- 1. TOPO INTEGRADO COM SETINHA VOLTAR E TÍTULO (PADRÃO MUNDO PET / WHATSAPP) -->
     <div class="page-header-back px-5 pt-1.5 pb-2 flex items-center justify-between text-white flex-shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -27330,7 +27371,7 @@ const INITIAL_ACTIVE_SHOPPING_LIST = [
 
         <!-- Barra Dinâmica de Abas: [ 💬 Conversar ] vs [ 🛒 Lista de Compras ] -->
         <div id="chatViewModeTabs" class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3.5 sm:px-4 py-1.5 flex items-center gap-2 flex-shrink-0 select-none">
-          <button type="button" id="btnChatTabConversa" onclick="switchChatViewTab('conversa')" class="flex-1 py-1.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all bg-blue-600 text-white shadow-xs relative cursor-pointer active:scale-98">
+          <button type="button" id="btnChatTabConversa" onclick="switchChatViewTab('conversa')" class="flex-1 py-1.5 px-3 rounded-xl font-black text-xs flex items-center justify-center gap-1.5 transition-all bg-[#075E54] text-white shadow-xs relative cursor-pointer active:scale-98">
             <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
             <span>Conversar</span>
             <span id="chatTabConversaUnreadBadge" class="hidden w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
@@ -27343,7 +27384,7 @@ const INITIAL_ACTIVE_SHOPPING_LIST = [
         </div>
 
         <!-- 1. FEED DA CONVERSA (MENSAGENS LIMPAS + CARD COMPACTO COM OPÇÕES) -->
-        <div id="chatMessagesFeed" class="flex-1 p-4 space-y-3 overflow-y-auto bg-slate-50 dark:bg-slate-950">
+        <div id="chatMessagesFeed" class="flex-1 p-4 space-y-3 overflow-y-auto wa-chat-bg">
           <div id="chatMessagesList" class="space-y-2">
             <!-- Renderizado dinamicamente por renderCleanChatStream() -->
           </div>
@@ -27373,13 +27414,13 @@ const INITIAL_ACTIVE_SHOPPING_LIST = [
         </div>
 
         <!-- Barra Inferior de Envio Estilo WhatsApp (Input + Câmera, Microfone e Enviar) -->
-        <div id="chatInputFooter" class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-3 py-2.5 sm:px-4 sm:py-3 flex-shrink-0 pb-safe">
+        <div id="chatInputFooter" class="bg-[#F0F2F5] border-t border-slate-300/80 px-3 py-2.5 sm:px-4 sm:py-3 flex-shrink-0 pb-safe">
           <input type="file" id="chatPhotoInput" accept="image/*" class="hidden" onchange="handleChatPhotoUpload(event)">
           <form id="chatMessageForm" onsubmit="handleSendCleanChatMessage(event)" class="flex items-center gap-2 max-w-4xl mx-auto">
             <!-- Pill Estilo WhatsApp: Campo de Texto + Ícone de Câmera Embutido -->
-            <div class="flex-1 flex items-center bg-slate-100 dark:bg-slate-800 rounded-full pl-4 pr-2 py-1 border border-slate-200 dark:border-slate-700 focus-within:ring-2 focus-within:ring-blue-500 transition-all shadow-2xs gap-1.5">
+            <div class="flex-1 flex items-center bg-white rounded-full pl-4 pr-2 py-1 border border-slate-200 focus-within:ring-2 focus-within:ring-emerald-500 transition-all shadow-sm gap-1.5">
               <input type="text" id="chatMessageInput" placeholder="Mensagem ou itens da lista..." 
-                     class="flex-1 bg-transparent text-slate-900 dark:text-white py-1.5 text-xs sm:text-sm focus:outline-none placeholder-slate-400 min-w-0">
+                     class="flex-1 bg-transparent text-slate-900 py-1.5 text-xs sm:text-sm focus:outline-none placeholder-slate-400 min-w-0" style="color: #111827 !important;">
               <button type="button" id="btnChatCameraFooter" onclick="openPhotoGuidanceModal()" class="w-8 h-8 rounded-full hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 flex items-center justify-center transition-all active:scale-95 cursor-pointer flex-shrink-0" title="Câmera: fotografar produto, etiqueta de preço ou cupom fiscal">
                 <i data-lucide="camera" class="w-4.5 h-4.5"></i>
               </button>
@@ -27388,7 +27429,7 @@ const INITIAL_ACTIVE_SHOPPING_LIST = [
 
 
             <!-- Botão Enviar Estilo WhatsApp -->
-            <button type="submit" id="btnChatSendMsg" class="w-10 h-10 rounded-full bg-blue-600 hover:bg-blue-500 active:scale-95 text-white flex items-center justify-center transition-all shadow-md cursor-pointer flex-shrink-0 border border-blue-500/40" title="Enviar mensagem">
+            <button type="submit" id="btnChatSendMsg" class="w-10 h-10 rounded-full bg-[#25D366] hover:bg-[#20bd5a] active:scale-95 text-white flex items-center justify-center transition-all shadow-md cursor-pointer flex-shrink-0 border border-emerald-500/30" title="Enviar mensagem">
               <i data-lucide="send" class="w-4.5 h-4.5 text-white"></i>
             </button>
           </form>
